@@ -35,7 +35,7 @@ com.android.settings @970bbdb5
 20 Network & internet
 ```
 
-Tap with `blueitz t "Network & internet"` or use the current screen's reference, for example `blueitz t @970bbdb5.20`. The reference fails if the screen has changed. Taps by label or ID require a single location. Duplicate descriptions at the same point count once.
+Tap with `blueitz t "Network & internet"` or use the current screen's reference, for example `blueitz t "@970bbdb5.20"`. The reference fails if the screen has changed. Taps by label or ID require a single location. Duplicate descriptions at the same point count once.
 
 Run `blueitz skill` for a short guide you can give any agent. Run `blueitz skill --install` to add the Codex skill without overwriting an existing skill. Point your agent to the executable or put it on PATH.
 
@@ -90,4 +90,6 @@ make windows
 make mac
 ```
 
-Build output goes to `dist/`. The build signs a test-only inspector with a temporary key and embeds the APK in the executable. Existing inspectors are reused. Go tests run offline without starting a phone. Android SDK packages are downloaded separately from Google on first setup. See [Go's license](Go-LICENSE.txt), [third-party notices](macos/Notices.txt) and the [Android emulator protocol](macos/bridge/emulator_controller.proto).
+Build output goes to `dist/`. The build signs a test-only inspector with a temporary key and embeds the APK in the executable. Existing inspectors are reused. Go tests run offline without starting a phone. Android SDK packages are downloaded separately from Google on first setup. See [Go's license](third_party/go/LICENSE), [third-party notices](macos/Notices.txt) and the [Android emulator protocol](macos/bridge/emulator_controller.proto).
+
+Run `blueitz notices` to print the Go runtime license. The licenses in third_party and macos/Notices.txt apply to their respective dependencies.

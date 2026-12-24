@@ -64,6 +64,9 @@ func mainRun(a []string) error {
 	case "--version", "version":
 		fmt.Println(version)
 		return nil
+	case "notices":
+		fmt.Print(goLicense)
+		return nil
 	case "skill":
 		return skill(args)
 	case "doctor":
@@ -87,7 +90,9 @@ func mainRun(a []string) error {
 		fmt.Println(usage)
 		return nil
 	}
-	if !strings.Contains(" status serial start s see ui t tap home back key type open parkview swipe drag wait expect install shot screenshot adb do ", " "+cmd+" ") {
+	switch cmd {
+	case "status", "serial", "start", "s", "see", "ui", "t", "tap", "home", "back", "key", "type", "open", "parkview", "swipe", "drag", "wait", "expect", "install", "shot", "screenshot", "adb", "do":
+	default:
 		return fmt.Errorf("unknown command. Run blueitz help")
 	}
 	release := (cmd == "see" || cmd == "ui" || cmd == "s") && len(args) == 1 && args[0] == "--release"

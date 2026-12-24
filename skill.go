@@ -43,3 +43,6 @@ func skill(args []string) error {
 	fmt.Println(path)
 	return nil
 }
+
+//go:embed third_party/go/LICENSE
+var goLicense string

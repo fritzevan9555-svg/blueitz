@@ -210,7 +210,12 @@ final class Engine {
                 }
                 self.lastSuccess=Date()
                 self.retries=0
-                if result==1 && !self.booted { self.booted=true;self.scheduleChecks();self.onBoot?() }
+                if result==1 && !self.booted {
+                    try? FileManager.default.removeItem(at:avd.appendingPathComponent("first-boot"))
+                    self.booted=true
+                    self.scheduleChecks()
+                    self.onBoot?()
+                }
                 if result==0 && !self.booted && Date().timeIntervalSince(self.startTime)>30 {self.onStage?("Waiting for Android to finish starting")}
             }
         }
