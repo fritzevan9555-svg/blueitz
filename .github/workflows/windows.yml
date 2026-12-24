@@ -1,0 +1,53 @@
+name: Windows checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: Test the Windows build
+        shell: pwsh
+        run: |
+          go test -v ./...
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          go vet ./...
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          go build -trimpath -o Blueitz.exe .
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\Blueitz.exe version
+          .\Blueitz.exe doctor
+          .\Blueitz.exe status
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Check the published executable
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG"
+          Invoke-WebRequest "$url/Blueitz.exe" -OutFile app.exe
+          $sum = (Get-FileHash app.exe -Algorithm SHA256).Hash
+          Invoke-WebRequest "$url/SHA256SUMS.txt" -OutFile sums.txt
+          $checks = Get-Content sums.txt -Raw
+          if ($checks -notmatch "$sum  Blueitz.exe") { throw 'Checksum mismatch' }
+          .\app.exe version
+          .\app.exe skill
+          $info = .\app.exe doctor | ConvertFrom-Json
+          if (!$info.inspectorBundled) { throw 'Missing inspector' }
+          .\app.exe status
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
