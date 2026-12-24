@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+<key>CFBundleName</key><string>Blueitz</string>
+<key>CFBundleDisplayName</key><string>Blueitz</string>
+<key>CFBundleIdentifier</key><string>dev.blueitz.phone</string>
+<key>CFBundleExecutable</key><string>Blueitz</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>3</string>
+<key>CFBundleShortVersionString</key><string>2.0</string>
+<key>CFBundleIconFile</key><string>Blueitz.icns</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>LSMultipleInstancesProhibited</key><true/>
+<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+<key>NSSupportsAutomaticTermination</key><false/>
+<key>NSSupportsSuddenTermination</key><false/>
+<key>CFBundleDocumentTypes</key>
+<array><dict>
+<key>CFBundleTypeName</key><string>Android Package</string>
+<key>CFBundleTypeRole</key><string>Viewer</string>
+<key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array><string>com.android.package-archive</string></array>
+</dict></array>
+<key>UTImportedTypeDeclarations</key>
+<array><dict>
+<key>UTTypeIdentifier</key><string>com.android.package-archive</string>
+<key>UTTypeDescription</key><string>Android Application Package</string>
+<key>UTTypeConformsTo</key><array><string>public.data</string></array>
+<key>UTTypeTagSpecification</key><dict>
+<key>public.filename-extension</key><array><string>apk</string></array>
+<key>public.mime-type</key><string>application/vnd.android.package-archive</string>
+</dict></dict></array>
+</dict>
+</plist>

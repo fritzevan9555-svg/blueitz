@@ -1,0 +1,13 @@
+#!/bin/bash
+set -eu
+flags=()
+# Some Command Line Tools installations expose two definitions of SwiftShims.
+module=/Library/Developer/CommandLineTools/usr/include/swift/module.modulemap
+if [[ -e "$module" && $(xcode-select -p) == /Library/Developer/CommandLineTools ]]; then
+  scratch=$(mktemp -d)
+  trap 'rm -rf "$scratch"' EXIT
+  touch "$scratch/empty"
+  printf '{"version":0,"roots":[{"type":"file","name":"%s","external-contents":"%s/empty"}]}' "$module" "$scratch" > "$scratch/overlay.yaml"
+  flags+=(-vfsoverlay "$scratch/overlay.yaml")
+fi
+xcrun swiftc -swift-version 5 -target arm64-apple-macosx14.0 "${flags[@]}" "$@"

@@ -1,0 +1,4 @@
+interface:
+  display_name: Blueitz
+  short_description: Control a persistent Android phone from a local agent
+  default_prompt: "Use $blueitz to check the phone and report the available controls."
