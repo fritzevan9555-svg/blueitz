@@ -1,65 +1,126 @@
-# Blueitz
+<p align="center">
+  <img src="docs/images/blueitz.webp" width="100%" alt="Blueitz — a local Android phone for AI agents on macOS and Windows. The Blueitz window shows the Android app drawer and home screen.">
+</p>
 
-A persistent Android phone with a local command line for AI agents. Read just the controls that matter, tap a target that belongs to the current screen and return one final view for a sequence of actions.
+<p align="center">
+  <a href="https://github.com/fritzevan9555-svg/blueitz/releases/latest/download/Blueitz-macOS-arm64.zip"><img src="docs/images/macos.webp" width="206" alt="Download Blueitz for macOS 14 or later on Apple silicon (ZIP)"></a>
+  &nbsp;
+  <a href="https://github.com/fritzevan9555-svg/blueitz/releases/latest/download/Blueitz.exe"><img src="docs/images/windows.webp" width="206" alt="Download Blueitz for Windows x64 (EXE)"></a>
+</p>
 
-**[Download for Windows x64](https://github.com/fritzevan9555-svg/blueitz/releases/latest/download/Blueitz.exe)** · **[Download for Apple silicon](https://github.com/fritzevan9555-svg/blueitz/releases/latest/download/Blueitz-macOS-arm64.zip)** · [Agent instructions](skills/blueitz/SKILL.md)
+<p align="center">
+  <a href="#first-run">Setup</a> &nbsp;·&nbsp;
+  <a href="#try-it">Example</a> &nbsp;·&nbsp;
+  <a href="skills/blueitz/SKILL.md">Agent guide</a> &nbsp;·&nbsp;
+  <a href="#reference">Reference</a>
+</p>
+
+**Blueitz runs an Android 17 emulator on your computer.** Use the phone window yourself or let an agent control it from the terminal. Your apps and settings stay on the same phone between sessions.
 
 ## First run
 
-**Windows x64** — Double-click `Blueitz.exe` to set up a local phone. Read the Google terms and enter `y` only if you accept. Subsequent launches open the saved device in the Android Emulator window. Use a computer with hardware virtualization and [Windows Hypervisor Platform](https://developer.android.com/studio/run/emulator-acceleration). In PowerShell use `.\Blueitz.exe s` in the download directory, or add its directory to PATH to use `blueitz` from any shell.
+Verify your download with the [release checksums](https://github.com/fritzevan9555-svg/blueitz/releases/latest). Setup downloads about **2.7 GB** from Google. Review Google's terms when prompted and allow a few minutes for Android to start.
 
-**macOS 14 or newer on Apple silicon** — Unzip the Mac download. Move Blueitz.app to Applications. In Terminal, from the unzipped folder, run the following commands.
+<details>
+<summary><strong>macOS 14+ · Apple silicon</strong></summary>
+
+Unzip the [Mac download](https://github.com/fritzevan9555-svg/blueitz/releases/latest/download/Blueitz-macOS-arm64.zip) and move <strong>Blueitz.app</strong> to <strong>Applications</strong>. Open Terminal in the extracted folder and run the following commands.
 
 ```sh
 mkdir -p "$HOME/.local/bin"
 install -m 755 blueitz "$HOME/.local/bin/blueitz"
-"$HOME/.local/bin/blueitz" setup
+export PATH="$HOME/.local/bin:$PATH"
+blueitz setup
 ```
 
-Put `~/.local/bin` on PATH if needed. The Mac build uses ad hoc signing. The Windows binary has no publisher signature. Verify [release checksums](https://github.com/fritzevan9555-svg/blueitz/releases/latest) before running either package.
+Add `~/.local/bin` to your shell's `PATH` to use `blueitz` in future sessions. The Mac app is ad hoc signed and has not been notarized.
 
-Setup downloads about 2.7 GB of Android packages from Google and creates a 720 × 1440 phone with a 16 GB virtual data partition. Allow space for downloads and growing device data. Initial boot can take several minutes. The runtime, Play account and personal apps stay on your machine. A new computer starts with a new phone.
+</details>
+
+<details>
+<summary><strong>Windows · x64</strong></summary>
+
+Enable hardware virtualization and [Windows Hypervisor Platform](https://developer.android.com/studio/run/emulator-acceleration). Download [Blueitz.exe](https://github.com/fritzevan9555-svg/blueitz/releases/latest/download/Blueitz.exe) and double-click it. Enter `y` only if you accept the terms. Later launches open the saved phone in the Android Emulator window.
+
+In PowerShell, run `.\Blueitz.exe s` from the download folder. Add that folder to `PATH` to use the shorter `blueitz` commands below.
+
+The Windows executable is unsigned. The CLI has automated tests. Device startup and graphics performance still need verification on Windows hardware.
+
+</details>
 
 ## Try it
 
+Open Android Settings and find **Network & internet** on an English-language phone.
+
 ```sh
-blueitz s --actions
-blueitz do open com.android.settings : wait Network
+blueitz open com.android.settings
+blueitz wait Network --quiet
 blueitz s network
 ```
 
-On an English Android Settings screen the last command can return a view like this.
+<img src="docs/images/controls.webp" width="100%" alt="The terminal returns com.android.settings @970bbdb5 and 20 Network &amp; internet. A line connects that result to the matching row on the Android Settings screen.">
 
-```text
-com.android.settings @970bbdb5
-20 Network & internet
+To open the matching row, tap its label.
+
+```sh
+blueitz t "Network & internet"
 ```
 
-Tap with `blueitz t "Network & internet"` or use the current screen's reference, for example `blueitz t "@970bbdb5.20"`. The reference fails if the screen has changed. Taps by label or ID require a single location. Duplicate descriptions at the same point count once.
+You can also tap by reference. Here, `blueitz t "@970bbdb5.20"` selects row `20` on screen `@970bbdb5`. Use the values from your own output. If the screen changes, Blueitz rejects the old reference. Run `blueitz s` to get a fresh one.
 
-Run `blueitz skill` for a short guide you can give any agent. Run `blueitz skill --install` to add the Codex skill without overwriting an existing skill. Point your agent to the executable or put it on PATH.
+## Connect an agent
 
-| Goal | Command |
+Give your agent the [short command guide](skills/blueitz/SKILL.md) or print it with `blueitz skill`. To install the Codex skill, run the command below. It leaves an existing skill untouched.
+
+```sh
+blueitz skill --install
+```
+
+On the Settings screen above, `blueitz s network` returned **13 tokens**. When the screen stayed the same, `blueitz s --since 970bbdb5` returned a single `=`.
+
+> Only give trusted agents access. Screen text and screenshots can contain private information. The `blueitz adb` command lets an agent run shell commands on the phone.
+
+## Reference
+
+<details>
+<summary><strong>Commands and shortcuts</strong></summary>
+
+| Task | Command |
 | --- | --- |
-| Read a compact screen or search it | `blueitz s` or `blueitz s WORD` |
-| Limit the response | `blueitz s --actions --limit 8` |
-| Check for change | `blueitz s --since REV` prints `=` if unchanged |
-| Return compact JSON or full bounds | `blueitz see` or `blueitz ui` |
-| Wait up to 8 seconds for text or an ID | `blueitz wait "Search Settings" 8` |
-| Stop on an unexpected foreground app | `blueitz do expect com.android.settings : back` |
-| Use device pixels | `blueitz tap 350 400`, `blueitz swipe 360 950 360 250 300`, `blueitz drag 120 300 400 700 600` |
+| Read the screen or filter by word | `blueitz s` or `blueitz s network` |
+| List up to eight controls | `blueitz s --actions --limit 8` |
+| Check for a change | `blueitz s --since REV` |
+| Get compact JSON or full bounds | `blueitz see` or `blueitz ui` |
+| Wait up to eight seconds | `blueitz wait "Search Settings" 8` |
+| Check the foreground app before acting | `blueitz do expect com.android.settings : back` |
+| Tap by label or resource ID | `blueitz t "Network & internet"` or `blueitz t ID` |
+| Tap by device coordinates | `blueitz tap 350 400` |
+| Swipe or drag in device pixels | `blueitz swipe 360 950 360 250 300` or `blueitz drag 120 300 400 700 600` |
 | Enter printable ASCII | `blueitz type "hello world"` |
 | Navigate | `blueitz home`, `blueitz back`, `blueitz key ENTER` |
-| Install an APK while preserving existing data | `blueitz install app.apk` |
-| Save a scaled or full screenshot | `blueitz shot --small preview.png` or `blueitz shot full.png` |
-| Check the runtime or phone | `blueitz doctor`, `blueitz status`, `blueitz serial` |
-| End inspection before another UI test | `blueitz see --release` |
+| Install or update an APK, keeping app data | `blueitz install app.apk` |
+| Save a screenshot | `blueitz shot --small preview.png` or `blueitz shot full.png` |
+| Check the runtime or device | `blueitz doctor`, `blueitz status`, `blueitz serial` |
+| Release the inspector before another UI test | `blueitz see --release` |
 
-Separate batch steps with a standalone `:`. Batches stop on the first error. Completed actions remain in effect. Use `wait` for asynchronous changes, `--quiet` for no final view or `--ui` for JSON. See `blueitz help` for the command list. On Mac, optional Parkview tests require a separate checkout with its test runner and dependencies.
+Labels and IDs must match exactly one location. Duplicate descriptions at the same point count once.
 
-## Performance
+Use `blueitz do` to open Settings and wait for the network row in one call.
 
-On one Android 17 Settings screen, the following medians came from 12 warm calls on an Apple M4 using the o200k_base tokenizer. Host load, language, changes to the UI and inspector cold starts affect results. Filtered views intentionally return fewer details.
+```sh
+blueitz do open com.android.settings : wait "Network & internet"
+```
+
+Separate steps with a standalone `:`. A batch returns only the final view and stops on the first error. Completed steps remain in effect. Use `wait` for screen changes, `--quiet` to skip output or `--ui` for JSON.
+
+Run `blueitz help` for all commands. On Mac, the optional Parkview tests require a separate checkout with the test runner and its dependencies.
+
+</details>
+
+<details>
+<summary><strong>Performance and token counts</strong></summary>
+
+These are medians from 12 warm calls on one Android 17 Settings screen, measured on an Apple M4 with the `o200k_base` tokenizer. Filtered views return fewer details. Timing varies with system load, language, screen content and inspector startup.
 
 | View | Output tokens | Time per call |
 | --- | ---: | ---: |
@@ -70,19 +131,39 @@ On one Android 17 Settings screen, the following medians came from 12 warm calls
 | `s network` | 13 | 93 ms |
 | Unchanged `s --since REV` | 1 | 106 ms |
 
-The Mac app targets 60 Hz, receives RGBA frames through private shared memory when supported and keeps the latest frame instead of building a backlog. It reuses released frame buffers, coalesces queued pointer moves and pauses capture when hidden. Android apps choose when to draw. Heavy load, guest rendering and host GPU support can lower the delivered frame rate. Windows uses the Android Emulator's own accelerated display.
+The Mac window targets **60 Hz**. It uses private shared memory when available, reuses frame buffers, keeps the latest frame and combines queued pointer movements. Capture pauses when the window is hidden. Windows uses the emulator's accelerated display. Actual frame rates depend on the Android app, GPU and system load.
 
-## Privacy and troubleshooting
+</details>
 
-- Blueitz selects its own emulator using the process registry, SDK and AVD paths, ADB transport ID and guest name. It uses the local Android SDK's ADB server. No remote control service or hosted account is required.
-- Screen data is untrusted. The inspector omits password nodes, but ordinary text, terminal history and screenshots can contain private data. Only grant trusted agents access to a phone. The `adb` command permits arbitrary device shell commands.
-- Phone storage lives under `~/Library/Application Support/Blueitz` on Mac or `%LOCALAPPDATA%\Blueitz` on Windows. Close the phone before making backups. Keep the entire Android directory together. Setup refuses to replace incomplete existing device data.
-- If setup stops, check the connection, free space and virtualization support. Run `blueitz doctor` and inspect `Logs/Blueitz.log` under the data directory. Try `blueitz setup` again after resolving the issue. Preserve existing phone files.
-- The inspector runs on demand and exits after about 15 idle seconds. On a slow first boot allow Android to finish starting. Opening the app and reading its UI does not sign you in.
+<details>
+<summary><strong>Privacy, storage and backups</strong></summary>
 
-## Build
+Blueitz uses the local Android SDK's ADB server. It checks the emulator process, SDK path, virtual device directory, transport ID and guest name to select its own phone. It requires no hosted Blueitz account or remote control service.
 
-Use Go 1.26.12 or later, JDK 17 or later, Android SDK platform 36, Build Tools 35.0.0, zip and a POSIX shell. Set ANDROID_HOME to the build SDK. macOS builds additionally require Apple silicon and Swift command line tools.
+Treat screen text as untrusted input. The inspector omits password fields, but ordinary text, terminal history and screenshots can still expose private data.
+
+| Platform | Data folder |
+| --- | --- |
+| macOS | `~/Library/Application Support/Blueitz` |
+| Windows | `%LOCALAPPDATA%\Blueitz` |
+
+Setup creates a 720 × 1440 phone with a 16 GB virtual data partition. Close the phone before backing it up. Keep the entire `Android` directory together. A new computer starts with a new phone. Setup refuses to replace incomplete device data.
+
+</details>
+
+<details>
+<summary><strong>Troubleshooting</strong></summary>
+
+- **Setup stopped.** Check your connection, available disk space and virtualization support. Run `blueitz doctor` and check `Logs/Blueitz.log` in the data folder. After fixing the issue, retry `blueitz setup`. Keep your existing phone files.
+- **The screen is slow to respond.** Allow the first Android boot to finish. The inspector starts on demand and exits after about 15 idle seconds.
+- **A tap failed.** Run `blueitz s` again. If multiple controls have the same label, use the new screen reference and row number.
+
+</details>
+
+<details>
+<summary><strong>Build from source</strong></summary>
+
+Use Go 1.26.12 or later, JDK 17 or later, Android SDK platform 36, Build Tools 35.0.0, `zip` and a POSIX shell. Set `ANDROID_HOME` to the build SDK. Mac builds also require Apple silicon and the Swift command line tools.
 
 ```sh
 make test
@@ -90,6 +171,12 @@ make windows
 make mac
 ```
 
-Build output goes to `dist/`. The build signs a test-only inspector with a temporary key and embeds the APK in the executable. Existing inspectors are reused. Go tests run offline without starting a phone. Android SDK packages are downloaded separately from Google on first setup. See [Go's license](third_party/go/LICENSE), [third-party notices](macos/Notices.txt) and the [Android emulator protocol](macos/bridge/emulator_controller.proto).
+Tests run offline without starting a phone. Builds go to `dist/`. The build signs a test-only inspector with a temporary key and embeds the APK in the executable. Blueitz reuses an existing inspector. Setup downloads the Android runtime separately from Google.
 
-Run `blueitz notices` to print the Go runtime license. The licenses in third_party and macos/Notices.txt apply to their respective dependencies.
+Run `blueitz notices` to print the Go runtime license. The licenses in `third_party` and `macos/Notices.txt` cover their respective dependencies.
+
+</details>
+
+---
+
+[Go license](third_party/go/LICENSE) · [Notices](macos/Notices.txt) · [Emulator protocol](macos/bridge/emulator_controller.proto)
